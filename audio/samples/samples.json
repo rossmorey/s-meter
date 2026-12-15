@@ -1,0 +1,40 @@
+{
+ "source": "CSTR VCTK Corpus 0.92, University of Edinburgh, CC BY 4.0. Short sounds cut from sentences and lengthened; \"between\" is a 60/40 blend of the same speaker's S and th.",
+ "voices": [
+  {
+   "id": 1,
+   "speaker": "p277",
+   "clean": "v1-clean.wav",
+   "between": "v1-between.wav",
+   "th": "v1-th.wav"
+  },
+  {
+   "id": 2,
+   "speaker": "p241",
+   "clean": "v2-clean.wav",
+   "between": "v2-between.wav",
+   "th": "v2-th.wav"
+  },
+  {
+   "id": 3,
+   "speaker": "p268",
+   "clean": "v3-clean.wav",
+   "between": "v3-between.wav",
+   "th": "v3-th.wav"
+  },
+  {
+   "id": 4,
+   "speaker": "p304",
+   "clean": "v4-clean.wav",
+   "between": "v4-between.wav",
+   "th": "v4-th.wav"
+  },
+  {
+   "id": 5,
+   "speaker": "p246",
+   "clean": "v5-clean.wav",
+   "between": "v5-between.wav",
+   "th": "v5-th.wav"
+  }
+ ]
+}

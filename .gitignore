@@ -1,0 +1,8 @@
+# Public repository: only the app goes out. Everything else stays private.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/README.md
+!/audio/
+.DS_Store
