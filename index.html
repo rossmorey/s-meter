@@ -121,7 +121,7 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <button class="card" id="c1"><span class="n">1</span><span class="t"><b>Set up</b><small>About a minute, with someone who can make a clear S</small></span><span class="tag" id="c1t">Start here</span></button>
 <button class="card" id="c2"><span class="n">2</span><span class="t"><b>Pick your best S</b><small>Say it 3 times, listen back, choose the clearest</small></span></button>
 <button class="card" id="c3"><span class="n">3</span><span class="t"><b>Watch your S</b><small>See it move while you say it</small></span></button>
-<button class="card" id="c5"><span class="n">4</span><span class="t"><b>Hear examples</b><small>Listen to clear and th-ish sounds and see where they land</small></span></button>
+<button class="card" id="c5" hidden><span class="n">4</span><span class="t"><b>Hear examples</b><small>Listen to clear and th-ish sounds and see where they land</small></span></button>
 <button class="link" id="c4">Settings and details</button>
 <p class="note"><b>Private:</b> your recordings stay on this device and disappear when you close the page.</p>
 <p class="note"><b>A practice aid, not a clinical tool.</b> It was tested on recordings of adults, and is unproven on children and real lisps. Trust your ear and your speech therapist first.</p>
@@ -187,7 +187,6 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <p id="exRes"></p>
 <p class="note">This screen uses the standard zones, not your set-up.</p>
 <div id="exRows"></div>
-<p class="note">Voices: adults from the <a href="https://doi.org/10.7488/ds/2645">CSTR VCTK Corpus 0.92</a> by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: short sounds were cut out and lengthened, and the in-between sounds are blends.</p>
 <p class="note">Tip: to test this phone's microphone, play these on another device next to it and open Watch your S.</p>
 </section>
 
@@ -239,7 +238,7 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <li>The spoken prompts and example sounds are files that load when the page is opened from its web address. Opened as a local file, the page uses the browser's own voice instead (or shows the words only), and the examples do not play.</li>
 <li>Keep the mic at a consistent distance (about 15 cm, a hand-span) in a quiet room. Use the phone's or laptop's own mic: Bluetooth earbud mics cut off the high frequencies and are unsuitable.</li>
 <li>On iPhone, playback can come out of the quiet earpiece and is muted by the silent switch while the mic is open: if playback is silent, turn the ringer switch on and the volume up.</li>
-<li>"Hear examples" plays real adult S and th sounds and measures them with the same code as the microphone. To test this phone's microphone, play them on another device next to it and open Watch your S.</li>
+<li id="exDoc" hidden>"Hear examples" plays real adult S and th sounds and measures them with the same code as the microphone. To test this phone's microphone, play them on another device next to it and open Watch your S.</li>
 </ul>
 <h4>What it listens to</h4>
 <ul>
@@ -257,6 +256,8 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <li>It's a homemade approximation of spectral-centroid biofeedback, not a clinical device. Your own ear and the speech therapist outrank the meter.</li>
 <li>No audio leaves the device. Only the setup values are kept, on this device.</li>
 </ul>
+<h4>Credits</h4>
+<p class="note">Example sounds: adults from the <a href="https://doi.org/10.7488/ds/2645">CSTR VCTK Corpus 0.92</a> by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: short sounds were cut out and lengthened, and the in-between sounds are blends.</p>
 <h4>Recommended use</h4>
 <ul>
 <li>Week one: only "Pick your best S" rounds, until the person practicing agrees with the meter about 4 times out of 5.</li>
@@ -407,6 +408,9 @@ var SM = (function () {
   $('c2').onclick = function () { show('pick'); };
   $('c3').onclick = function () { show('watch'); ensureMic().catch(function () {}); };
   $('c4').onclick = function () { show('grown'); };
+  // Hidden until there are better samples: set to true to bring the Hear examples section back.
+  var EXAMPLES = false;
+  $('c5').hidden = $('exDoc').hidden = !EXAMPLES;
   $('c5').onclick = function () { audio(); show('ex'); };
 
   // ---- microphone ----
