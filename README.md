@@ -6,6 +6,8 @@ A web page that helps you hear and see the difference between a clear S and a "t
 
 It needs a microphone and a current browser. Recordings stay on your device and are never uploaded.
 
+**Fine-tuning mode** (off by default; switch it on in Settings and details) is for students who already make a clear S: pick the purest of five tries by ear as the goal, then practice holding a long S at that level.
+
 ## What it isn't
 
 S Meter is a practice aid, not a clinical tool. It was tested on recordings of adults, and is unproven on children and real lisps. Trust your ear and your speech therapist first.

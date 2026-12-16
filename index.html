@@ -107,6 +107,25 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 #exLast{font-size:1.15rem;font-weight:700;min-height:1.6em;text-align:center;margin:4px 0}
 #exRes{font-weight:600}
 .doc{font-size:1rem}.doc li{margin:4px 0}.doc h4{margin:14px 0 4px}
+/* fine-tuning */
+:root{--f1:#e2f4ec;--f2:#c3eadb;--f3:#94d8b8;--f4:#4cb38c;--f5:#0f8a6c;--ft:#1d232b;--f5t:#fff}
+@media (prefers-color-scheme:dark){:root{--f1:#1d3a30;--f2:#22503f;--f3:#28664f;--f4:#2c7a5e;--f5:#3cc9a0;--ft:#eef1f4;--f5t:#06231b}}
+#fdots{text-align:center}
+#fdots span{display:inline-block;width:44px;height:44px;line-height:40px;border-radius:50%;border:2px solid var(--line);margin:0 3px;font-size:1.4rem;font-weight:700;color:var(--mute)}
+#fdots span.on{border-color:var(--ok);color:var(--ok)}#fdots span.done{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+.fbar{position:relative;display:flex;height:64px;margin:24px 0 4px}
+.fz{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:800;font-size:1rem;color:var(--ft)}
+.fz.z1{background:var(--f1);border-radius:12px 0 0 12px}.fz.z2{background:var(--f2)}.fz.z3{background:var(--f3)}.fz.z4{background:var(--f4)}
+.fz.z5{background:var(--f5);color:var(--f5t);border-radius:0 12px 12px 0;font-size:1.2rem}
+.fbar .gmk{bottom:24px}
+.fends{display:flex;justify-content:space-between;font-size:.95rem;font-weight:700;color:var(--mute)}
+#fv{font-size:2.8rem;font-weight:800;text-align:center;margin:18px 0 0;min-height:3.6rem;line-height:1.25}
+@media (max-width:360px){#fv{font-size:2.4rem}}
+#fn{text-align:center;font-size:1.1rem;color:var(--mute);min-height:1.5rem;margin:0}
+.fl{font-weight:700;margin:16px 0 0}
+#fbest{text-align:center;min-height:1.5em;margin:4px 0 0}
+#fst{font-size:1.2rem;font-weight:700;text-align:center;margin:8px 0 0}
+#fmsg{text-align:center;color:var(--ok);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -121,6 +140,7 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <button class="card" id="c1"><span class="n">1</span><span class="t"><b>Set up</b><small>About a minute, with someone who can make a clear S</small></span><span class="tag" id="c1t">Start here</span></button>
 <button class="card" id="c2"><span class="n">2</span><span class="t"><b>Pick your best S</b><small>Say it 3 times, listen back, choose the clearest</small></span></button>
 <button class="card" id="c3"><span class="n">3</span><span class="t"><b>Watch your S</b><small>See it move while you say it</small></span></button>
+<button class="card" id="c6" hidden><span class="n">4</span><span class="t"><b>Fine-tune your S</b><small>Set your goal sound, then hold it</small></span></button>
 <button class="card" id="c5" hidden><span class="n">4</span><span class="t"><b>Hear examples</b><small>Listen to clear and th-ish sounds and see where they land</small></span></button>
 <button class="link" id="c4">Settings and details</button>
 <p class="note"><b>Private:</b> your recordings stay on this device and disappear when you close the page.</p>
@@ -178,6 +198,48 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <div id="stars">★ 0</div>
 </section>
 
+<section id="fine" class="scr" hidden>
+<div class="hd"><button class="back">‹ Back</button><h2 id="fiH">Fine-tune your S</h2></div>
+<div id="fi1">
+<p class="note nset">Not set up yet: using a standard setting. <button class="link gosetup">Set up</button></p>
+<p class="big">Say ssss five times. Then pick the purest one by ear.</p>
+<p class="note">Hold the device a hand's width away, in a quiet room. Best with a helper or speech therapist who picks.</p>
+<button class="main" id="fiRec">Record 5 tries</button>
+</div>
+<div id="fi2" hidden>
+<div id="fdots"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+<div id="fiBox"></div>
+</div>
+<div id="fi3" hidden>
+<p class="big">Which was the purest S?</p>
+<div id="fiRows"></div>
+<button class="main" id="fiUse" disabled>Use this one</button>
+</div>
+<div id="fi4" hidden>
+<p class="big" id="fiResT"></p>
+<p class="sub2" id="fiResN"></p>
+<button class="main" id="fiMain"></button>
+<button class="sec" id="fiAlt"></button>
+</div>
+<div id="fi5" hidden>
+<div class="fbar"><div class="fz z1">1</div><div class="fz z2">2</div><div class="fz z3">3</div><div class="fz z4">4</div><div class="fz z5">★</div><div class="gmk" id="fMk" hidden></div></div>
+<div class="fends"><span id="fLeft">usual S</span><span>goal S</span></div>
+<p id="fv" class="v-none">Say ssss</p>
+<p id="fn"></p>
+<p class="sub2 w" id="fhint" hidden>Too much room noise. Come closer or find a quieter spot.</p>
+<button class="main" id="fMic" hidden>Turn the mic on</button>
+<p class="fl">This try, second by second</p>
+<canvas id="fplot" aria-label="How close to the goal this try was, second by second"></canvas>
+<p class="holdl" id="fhl"></p>
+<div class="tbar"><div id="fhold"></div></div>
+<p id="fbest" class="note"></p>
+<p id="fst"></p>
+<p id="fmsg" class="sub2"></p>
+<button class="main" id="fPurer" hidden>Set a purer goal</button>
+<button class="sec" id="fNew">Set a new goal</button>
+</div>
+</section>
+
 <section id="ex" class="scr" hidden>
 <div class="hd"><button class="back">‹ Back</button><h2>Hear examples</h2></div>
 <p id="exErr" class="err" hidden>The example sounds could not be loaded. They only load when this page is opened from its web address, not as a file on this device.</p>
@@ -196,6 +258,8 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <h3>Settings</h3>
 <label class="sw"><input type="checkbox" id="voice"> Spoken instructions</label>
 <label class="sw"><input type="checkbox" id="nums"> Show numbers (kHz, S length) on the practice screens</label>
+<label class="sw"><input type="checkbox" id="fineOn"> Fine-tuning mode</label>
+<p class="note">For students who already make a clear S and are fine-tuning it. Adds a screen with a closer look at the clear zone.</p>
 <label class="sl" for="edge">Clear zone starts at sharpness <output id="edgev"></output></label>
 <input type="range" id="edge" min="3" max="9" step="0.1" value="6.2">
 <label class="sl" for="loud">Loudness threshold <output id="loudv"></output></label>
@@ -250,11 +314,19 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <li>On the adult voices it was tuned on, a clear S and a th from the same speaker land far apart: clear S mostly in green, th in red, and a 60/40 blend of the two in between.</li>
 <li>Absolute values shift with the mic and the speaker: trust the direction and size of the gap, which is why you set up first.</li>
 </ul>
+<h4>Fine-tuning</h4>
+<ul>
+<li>Fine-tuning mode (off unless you switch it on above) adds "Fine-tune your S", for a student who already makes a clear S. It looks closer at the clear zone: the bar runs up to the student's goal S (right) in five equal levels, 1 to 4 and then the star level, the top fifth. It uses the raw sharpness reading, not the 0–10 score, because the score flattens out near 10. The bar starts at the student's usual S, but is always at least 2 units of raw sharpness wide, so small wobbles don't jump levels. If the five tries were very alike, the usual S therefore sits further right, and the left end says "less pure" instead.</li>
+<li>The goal comes from the student's own voice and the helper's ear: say ssss five times, then the helper (or a speech therapist) picks the purest one by ear, before seeing any scores. There is no single perfect S. The meter only checks the pick: it sets no goal if it puts another try clearly above it, if the room is too noisy (noise lowers the reading), or if the pick is below the clear zone. The usual S is the middle of the five tries.</li>
+<li>Holding: time counts only in the star level. Leaving it for up to 0.7 s pauses the time; longer sets it back to 0. Silence for more than 0.4 s ends the try. Three stars at 2 seconds move up to 4, then 6. A new, purer goal starts again at 2 seconds.</li>
+<li>It compares long "ssss" sounds only. Words vary too much from one to the next to compare this finely.</li>
+<li>It was tested only with recordings of adults and with blends of the same person's S and th, not on children, so it is unproven there. A purer reading is not always a better S: the student's ear and the speech therapist come first.</li>
+</ul>
 <h4>Limits</h4>
 <ul>
 <li>It measures the hiss, not the tongue: tip-up and tip-down /s/ look identical.</li>
 <li>It's a homemade approximation of spectral-centroid biofeedback, not a clinical device. Your own ear and the speech therapist outrank the meter.</li>
-<li>No audio leaves the device. Only the setup values are kept, on this device.</li>
+<li>No audio leaves the device. Only the setup values and the fine-tuning goal are kept, on this device.</li>
 </ul>
 <h4>Credits</h4>
 <p class="note">Example sounds: adults from the <a href="https://doi.org/10.7488/ds/2645">CSTR VCTK Corpus 0.92</a> by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: short sounds were cut out and lengthened, and the in-between sounds are blends.</p>
@@ -330,7 +402,77 @@ var SM = (function () {
     var lo = fl == null ? -85 : Math.max(-95, Math.min(fl + 10, s - 10));
     return Math.round(Math.min(-60, Math.max(lo, Math.min(s - 25, th - 6))));
   }
-  return { floorOf: floorOf, setupGate: setupGate, loudFrom: loudFrom, analyze: analyze, sharp: sharp, zoneEdge: zoneEdge, yellowW: yellowW, band: band, scoreTake: scoreTake, holdStep: holdStep, best: best };
+  // ---- Fine-tuning: works on the raw sharpness L, not the 0-10 score (the score flattens out near 10) ----
+  // margin: dB the S must be above the room noise (loudest bin; by simulation, noise then moves L by less than about 0.4).
+  var FINE = { margin: 28, stages: [2000, 4000, 6000], pause: 700, gap: 400, win: 300, min: 150, span: 2, ahead: 0.5, need: 3 };
+  function median(a) {
+    if (!a.length) return null;
+    var b = a.slice().sort(function (x, y) { return x - y; }), m = b.length >> 1;
+    return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+  }
+  // The bar runs from the usual S (left) to the goal S (right), at least FINE.span wide.
+  function fineScale(goal, usual) { var span = Math.max(FINE.span, goal - usual); return { goal: goal, usual: usual, left: goal - span, span: span }; }
+  function finePos(L, sc) { return Math.min(1, Math.max(0, (L - sc.left) / sc.span)); }
+  // 0 = below the left end ("Try again"), 1-4, 5 = the star level (the top fifth)
+  function fineLevel(L, sc) { return L < sc.left ? 0 : Math.min(5, Math.floor(finePos(L, sc) * 5 + 1e-9) + 1); }
+  // Live value: the gated frames of the last 300 ms averaged, then sharp(). null until 150 ms of sound, and when it stops.
+  // w: an array kept between frames; f: {g, hl, sp, c, l}; t: ms
+  function fineWin(w, f, t) {
+    if (!f.g) { w.length = 0; w.t0 = null; return null; }
+    if (w.t0 == null) w.t0 = t;
+    w.push({ t: t, f: f }); while (t - w[0].t > FINE.win) w.shift();
+    if (t - w.t0 < FINE.min) return null;
+    var hl = 0, sp = 0, c = 0, l = 0, n = w.length;
+    w.forEach(function (x) { hl += x.f.hl; sp += x.f.sp; c += x.f.c; l += x.f.l; });
+    var sh = sharp(hl / n, sp / n, c / n);
+    return { L: sh.L, s: sh.s, l: l / n };
+  }
+  // Hold timer, one step. lv: level 0-5, or null when there is no sound. Time counts only at level 5.
+  // Out of it for up to 0.7 s pauses the time; longer sets it to 0. No sound for more than 0.4 s ends the try.
+  // Returns a new state; star: the target was reached just now (once per try), start/end: a try began/ended.
+  function fineHold(h, lv, dt, target) {
+    var n = { on: h.on, t: h.t || 0, out: h.out || 0, gap: h.gap || 0, best: h.best || 0, got: h.got, star: false, end: false, start: false };
+    if (lv == null) {
+      if (!n.on) return n;
+      n.gap += dt; n.out += dt;
+      if (n.gap > FINE.gap) { n.on = false; n.end = true; n.t = 0; return n; }
+    } else {
+      if (!n.on) n = { on: true, t: 0, out: 0, gap: 0, best: 0, got: false, star: false, end: false, start: true };
+      n.gap = 0;
+      if (lv === 5) {
+        n.t += dt; n.out = 0; if (n.t > n.best) n.best = n.t;
+        if (!n.got && n.t >= target) n.got = n.star = true;
+        return n;
+      }
+      n.out += dt;
+    }
+    if (n.out > FINE.pause) n.t = 0;
+    return n;
+  }
+  // A star at the current stage. p: {stage: 0-2, stars}. Three stars move up a stage; three at the last stage: 'done'.
+  function fineStar(p) {
+    var s = p.stars + 1;
+    if (s < 3) return { stage: p.stage, stars: s, ev: 'star' };
+    if (p.stage < FINE.stages.length - 1) return { stage: p.stage + 1, stars: 0, ev: 'up' };
+    return { stage: p.stage, stars: 3, ev: 'done' };
+  }
+  // Judge a goal round. takes: [{valid, L, score, l, floor}], pick: index, o: {edge, goal (or null)}.
+  // r: 'few' | 'noisy' | 'disagree' (n = the try number) | 'low' | 'notAbove' | 'set' | 'up'
+  function fineCheck(takes, pick, o) {
+    var v = [], m = [], p = takes[pick], top = -1, i;
+    for (i = 0; i < takes.length; i++) if (takes[i].valid) { v.push(takes[i].L); if (takes[i].floor != null) m.push(takes[i].l - takes[i].floor); }
+    if (v.length < FINE.need || !p || !p.valid) return { r: 'few', valid: v.length };
+    var usual = median(v), mg = median(m);
+    if (mg != null && mg < FINE.margin) return { r: 'noisy', margin: mg };
+    for (i = 0; i < takes.length; i++) if (i !== pick && takes[i].valid && takes[i].L > p.L + FINE.ahead && (top < 0 || takes[i].L > takes[top].L)) top = i;
+    if (top >= 0) return { r: 'disagree', n: top + 1 };
+    if (p.score < o.edge) return { r: 'low' };
+    var res = { goal: p.L, usual: usual, margin: mg };
+    res.r = o.goal == null ? 'set' : p.L > o.goal ? 'up' : 'notAbove';
+    return res;
+  }
+  return { floorOf: floorOf, setupGate: setupGate, loudFrom: loudFrom, analyze: analyze, sharp: sharp, zoneEdge: zoneEdge, yellowW: yellowW, band: band, scoreTake: scoreTake, holdStep: holdStep, best: best,
+    FINE: FINE, median: median, fineScale: fineScale, finePos: finePos, fineLevel: fineLevel, fineWin: fineWin, fineHold: fineHold, fineStar: fineStar, fineCheck: fineCheck };
 })();
 </script>
 <script>
@@ -338,7 +480,7 @@ var SM = (function () {
   var $ = function (id) { return document.getElementById(id); };
   var WORDS = ['ssss', 'see', 'sun', 'sock', 'soup', 'bus', 'yes', 'mess', 'ice', 'mouse', 'messy', 'bossy', 'icy', 'sister', 'spoon', 'smile', 'sleep', 'stop', 'cats', "it's"];
   var KEY = 'smeter-v3', MINMS = 150, LO = 0, HI = 10, STD = { loud: -75, hiss: 0.5 };
-  var st = { good: null, bad: null, edge: 6.2, yw: 2.4, loud: -75, hiss: 0.5, fill: 0, stars: 0, takes: [], rec: null, pick: -1, agree: 0, rounds: 0, tok: 0, playing: false, nums: false, voice: true, scr: 'home' };
+  var st = { good: null, bad: null, edge: 6.2, yw: 2.4, loud: -75, hiss: 0.5, fill: 0, stars: 0, takes: [], rec: null, pick: -1, agree: 0, rounds: 0, tok: 0, playing: false, nums: false, voice: true, scr: 'home', fine: false, fg: null, fu: null, fs: 0, fst: 0 };
   SM.st = st;
   var ctx, an, buf, running = false, micP = null, last = 0, cur = null, cv = $('spec'), g2 = cv.getContext('2d'), col = {}, gauges = [];
   function num(x) { return typeof x === 'number' && isFinite(x); }
@@ -351,12 +493,16 @@ var SM = (function () {
   // Set-ups saved before v3 were on the kHz scale: keep only the two switches from them.
   try {
     var sv = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (sv) { if (num(sv.good)) st.good = sv.good; if (num(sv.bad)) st.bad = sv.bad; if (num(sv.loud)) st.loud = sv.loud; }
+    if (sv) {
+      if (num(sv.good)) st.good = sv.good; if (num(sv.bad)) st.bad = sv.bad; if (num(sv.loud)) st.loud = sv.loud;
+      st.fine = !!sv.fine; if (num(sv.fg) && num(sv.fu)) { st.fg = sv.fg; st.fu = sv.fu; }
+      if (num(sv.fs)) st.fs = clamp(Math.round(sv.fs), 0, 2); if (num(sv.fst)) st.fst = clamp(Math.round(sv.fst), 0, 3);
+    }
     else sv = JSON.parse(localStorage.getItem('smeter-v2') || '{}');
     st.nums = !!sv.nums; st.voice = sv.voice !== false;
   } catch (e) {}
   st.edge = SM.zoneEdge(st.good, st.bad); st.yw = SM.yellowW(st.good, st.bad);
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ good: st.good, bad: st.bad, loud: st.loud, nums: st.nums, voice: st.voice })); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ good: st.good, bad: st.bad, loud: st.loud, nums: st.nums, voice: st.voice, fine: st.fine, fg: st.fg, fu: st.fu, fs: st.fs, fst: st.fst })); } catch (e) {} }
 
   // ---- shared gauge ----
   function gauge(el, big) {
@@ -386,7 +532,7 @@ var SM = (function () {
   // ---- screens ----
   function show(n) {
     abort(); stopPlay(); st.scr = n;
-    ['home', 'setup', 'pick', 'watch', 'grown', 'ex'].forEach(function (x) { $(x).hidden = x !== n; });
+    ['home', 'setup', 'pick', 'watch', 'grown', 'ex', 'fine'].forEach(function (x) { $(x).hidden = x !== n; });
     window.scrollTo(0, 0);
     var ns = document.querySelectorAll('.nset'); for (var i = 0; i < ns.length; i++) ns[i].hidden = isSet();
     if (n === 'home') home();
@@ -395,11 +541,13 @@ var SM = (function () {
     if (n === 'watch') { st.fill = 0; $('holdf').style.width = '0'; wMk.hidden = true; }
     if (n === 'grown') { size(); grownSync(); }
     if (n === 'ex') exEnter();
+    if (n === 'fine') fineEnter();
   }
   function home() {
     var s = isSet();
     $('c1').className = 'card' + (s ? '' : ' next'); $('c1t').textContent = s ? 'Done ✓' : 'Start here';
     $('c2').className = 'card' + (s ? ' next' : '');
+    $('c6').hidden = !st.fine; $('c5').querySelector('.n').textContent = st.fine ? '5' : '4';
   }
   function abort() { st.tok++; if (st.rec) st.rec.cancel(); hush(); exStop(); }
   var backs = document.querySelectorAll('.back'); for (var i = 0; i < backs.length; i++) backs[i].onclick = function () { show('home'); };
@@ -412,6 +560,7 @@ var SM = (function () {
   var EXAMPLES = false;
   $('c5').hidden = $('exDoc').hidden = !EXAMPLES;
   $('c5').onclick = function () { audio(); show('ex'); };
+  $('c6').onclick = function () { audio(); show('fine'); if (st.fg != null) ensureMic().catch(function () {}); };
 
   // ---- microphone ----
   var AC = window.AudioContext || window.webkitAudioContext;
@@ -445,7 +594,7 @@ var SM = (function () {
         var sp = ctx.createScriptProcessor(4096, 1, 1), zero = ctx.createGain(); zero.gain.value = 0;
         sp.onaudioprocess = onAudio; src.connect(sp); sp.connect(zero); zero.connect(ctx.destination);
         SM.sp = sp; buf = new Float32Array(an.frequencyBinCount); running = true;
-        $('mic').hidden = false; $('gmic').hidden = true; $('rs').textContent = ctx.sampleRate + ' Hz';
+        $('mic').hidden = false; $('gmic').hidden = true; $('fMic').hidden = true; $('rs').textContent = ctx.sampleRate + ' Hz';
         if (ctx.sampleRate / 2 < 11000) { $('nyq').hidden = false; $('nyq').textContent = 'This mic runs at ' + ctx.sampleRate + ' Hz, so it cannot hear above ' + (ctx.sampleRate / 2000).toFixed(1) + ' kHz. That cuts off the S hiss: results will be wrong. Use the built-in mic, not a Bluetooth headset.'; }
         last = 0; var ln = ++loopN; requestAnimationFrame(function f(t) { if (ln === loopN) { requestAnimationFrame(f); loop(t); } });
       }, function (e) {
@@ -502,7 +651,7 @@ var SM = (function () {
 
   // ---- spoken prompts and beeps (all through the AudioContext) ----
   var PR = { su_clean: 'Make a long, clear S sound.', su_th: 'Now put your tongue between your teeth, and make the same sound.',
-    n3: 'Three.', n2: 'Two.', n1: 'One.', try2: 'Try two.', try3: 'Try three.', say_ssss: 'Say a long, clear S sound.' };
+    n3: 'Three.', n2: 'Two.', n1: 'One.', try2: 'Try two.', try3: 'Try three.', try4: 'Try four.', try5: 'Try five.', say_ssss: 'Say a long, clear S sound.' };
   var clips = {}, smp = {}, live = [], active = 0, hushN = 0, NEVER = new Promise(function () {});
   SM.log = []; SM.aud = function () { return { active: active, live: live.length }; };
   function log(ev, t) { SM.log.push({ ev: ev, t: +t.toFixed(3) }); }
@@ -628,6 +777,7 @@ var SM = (function () {
     if (r && r.on && r.live) { r.fr.push(rec(a, dt)); if (r.bar) r.bar.style.width = Math.min(100, r.n / r.need * 100) + '%'; }
     if (st.scr === 'watch') watchUI(a, dt, t);
     else if (st.scr === 'grown') { readouts(a); draw(buf); }
+    else if (st.scr === 'fine') fineUI(a, dt, t);
   }
 
   // ---- Watch ----
@@ -764,6 +914,164 @@ var SM = (function () {
   $('again').onclick = function () { st.takes = []; st.pick = -1; stopPlay(); pk(1); };
 
 
+  // ---- Fine-tune your S (only when Fine-tuning mode is on) ----
+  var FN = SM.fn = { win: [], h: {}, pts: [], q: [], dis: 0, dead: 0, t0: 0, res: null, fl: null }, fMk = $('fMk'), fcv = $('fplot'), fg2 = fcv.getContext('2d');
+  function fineView(n) { for (var i = 1; i <= 5; i++) $('fi' + i).hidden = i !== n; $('fiH').textContent = n === 5 ? 'Long S' : 'Fine-tune your S'; }
+  function fineEnter() { if (st.fg != null) finePractice(); else fineView(1); }
+  // Must start from a tap (ensureMic).
+  function fineRec() { hush(); stopPlay(); ensureMic().then(function () { if (st.scr === 'fine') fineRound(); }, function () {}); }
+  $('fiRec').onclick = fineRec;
+  function fdots(i) { var d = $('fdots').children; for (var j = 0; j < 5; j++) d[j].className = j < i ? 'done' : j === i ? 'on' : ''; }
+  function fineRound() {
+    var tok = ++st.tok, i = 0;
+    st.takes = []; st.pick = -1; fineView(2);
+    rpSay.hidden = false; rpSay.innerHTML = 'Say:<b>ssss</b>'; $('fiBox').appendChild(RP);
+    (function next() {
+      if (tok !== st.tok) return;
+      if (i >= 5) { fdots(5); return fineChoose(); }
+      showErr(''); fdots(i);
+      recordSeq(i ? 'try' + (i + 1) : 'say_ssss', i ? null : PR.say_ssss, i ? 'Try ' + (i + 1) : 'Get ready', 3, tok).then(function (cap) {
+        if (tok !== st.tok) return;
+        if (cap.dead && !st.takes.some(function (t) { return !t.dead; })) { dropMic(); fineView(1); return showErr('The microphone sent no sound at all. Tap Record 5 tries again and I\'ll reopen it.'); }
+        var s = SM.scoreTake(cap.fr); s.pcm = cap.pcm; s.dead = cap.dead; s.floor = st.floor; st.takes.push(s); i++; next();
+      });
+    })();
+  }
+  function fineChoose() {
+    var n = st.takes.filter(function (t) { return t.valid; }).length;
+    if (n < SM.FINE.need) return fineResult({ r: 'few', valid: n });
+    fineRows(); fineView(3);
+  }
+  // By ear only: no scores, colours or order from the meter here.
+  function fineRows() {
+    var box = $('fiRows'); box.innerHTML = '';
+    st.takes.forEach(function (t, i) {
+      var r = document.createElement('div'), pb = document.createElement('button'), kb = document.createElement('button');
+      r.className = 'tr' + (i === st.pick ? ' sel' : '');
+      r.innerHTML = '<span class="n">Try ' + (i + 1) + (t.valid ? '' : '<small>not heard</small>') + '</span>';
+      pb.textContent = '▶ Play'; pb.onclick = function () { play(i); }; r.appendChild(pb);
+      kb.textContent = i === st.pick ? '✓ Purest' : 'Purest'; kb.disabled = !t.valid; kb.onclick = function () { st.pick = i; fineRows(); }; r.appendChild(kb);
+      box.appendChild(r);
+    });
+    $('fiUse').disabled = st.pick < 0;
+  }
+  $('fiUse').onclick = function () { stopPlay(); fineResult(SM.fineCheck(st.takes, st.pick, { edge: st.edge, goal: st.fg })); };
+  function fineSet(c) {
+    var fl = st.takes.map(function (t) { return t.floor; }).filter(num);
+    st.fg = c.goal; st.fu = c.usual; st.fs = 0; st.fst = 0; FN.fl = SM.median(fl); save();
+  }
+  function fineResult(c) {
+    var T, N = '', m = 'Record 5 new tries', a = '';
+    FN.res = c;
+    if (c.r === 'few') { T = 'I heard an S in only ' + c.valid + ' of the 5 tries. I need at least 3.'; N = 'Come a little closer, and make each ssss long.'; }
+    else if (c.r === 'noisy') T = 'Too noisy for fine-tuning. Find a quieter spot or come closer, then record again.';
+    else if (c.r === 'disagree') {
+      FN.dis++;
+      T = 'The meter heard it differently: it put try ' + c.n + ' above your pick. Your ear comes first, so I won\'t set a goal from this round.';
+      if (FN.dis >= 2) N = 'If this keeps happening, practice with Watch your S instead.';
+    }
+    else if (c.r === 'low') { T = 'The meter puts this one below its clear zone, so it\'s too early to fine-tune. Practice with Watch your S, or redo Set up.'; m = 'Watch your S'; a = 'Redo Set up'; }
+    else if (c.r === 'notAbove') { T = 'This one wasn\'t purer than your current goal.'; m = 'Keep my goal'; a = 'Use this one instead'; }
+    else { fineSet(c); T = c.r === 'up' ? 'Your goal moved up.' : 'Goal set. The meter agrees with your ear.'; if (c.r === 'up') N = 'The meter agrees with your ear. Holding starts again at 2 seconds.'; if (c.goal - c.usual < SM.FINE.span * 0.4) N += (N ? ' ' : '') + 'Your tries were very alike, so this goal is close to your usual S. When you make a purer one, set a new goal.'; m = 'Practice'; }
+    $('fiResT').textContent = T; $('fiResN').textContent = N; $('fiResN').hidden = !N;
+    $('fiMain').textContent = m; $('fiAlt').textContent = a; $('fiAlt').hidden = !a;
+    fineView(4);
+  }
+  function fineGo() { ensureMic().catch(function () {}); finePractice(); }
+  $('fiMain').onclick = function () {
+    var r = FN.res && FN.res.r;
+    if (r === 'low') { show('watch'); return ensureMic().catch(function () {}); }
+    if (r === 'notAbove' || r === 'set' || r === 'up') return fineGo();
+    fineRec();
+  };
+  $('fiAlt').onclick = function () {
+    var r = FN.res && FN.res.r;
+    if (r === 'low') { audio(); return show('setup'); }
+    if (r === 'notAbove') { fineSet(FN.res); fineGo(); }
+  };
+  $('fNew').onclick = $('fPurer').onclick = function () { abort(); showErr(''); fineView(1); };
+  $('fMic').onclick = function () { ensureMic().then(function () { FN.dead = 0; }, function () {}); };
+  // ---- Long S practice ----
+  function finePractice() {
+    // With five very similar tries the bar starts below the usual S, so do not call its left end that.
+    $('fLeft').textContent = st.fg - st.fu >= SM.FINE.span ? 'usual S' : 'less pure';
+    fineView(5); FN.win = []; FN.h = {}; FN.pts = []; FN.q = []; FN.a = []; FN.tq = performance.now(); FN.dead = 0;
+    fMk.hidden = true; $('fv').textContent = 'Say ssss'; $('fv').className = 'v-none'; $('fn').textContent = st.nums ? 'goal ' + st.fg.toFixed(2) : '';
+    $('fbest').textContent = ''; $('fhint').hidden = true; $('fMic').hidden = running;
+    fineHoldUI(0); fineStage(''); fsize();
+  }
+  function fineHoldUI(ms) {
+    var tg = SM.FINE.stages[st.fs];
+    $('fhl').textContent = '★ level: ' + (ms / 1000).toFixed(1) + ' of ' + tg / 1000 + ' seconds';
+    $('fhold').style.width = Math.min(100, ms / tg * 100) + '%';
+  }
+  function fineStage(ev) {
+    var tg = SM.FINE.stages[st.fs] / 1000, s = '', done = st.fst >= 3;
+    for (var i = 0; i < 3; i++) s += i < st.fst ? '★' : '☆';
+    $('fst').textContent = 'Stars at ' + tg + ' seconds: ' + s;
+    $('fmsg').textContent = done ? 'You\'ve got this goal. Ready for a purer one?' : ev === 'up' ? 'Next: hold it for ' + tg + ' seconds' : '';
+    $('fPurer').hidden = !done;
+  }
+  function fineStar() {
+    var p = SM.fineStar({ stage: st.fs, stars: st.fst });
+    st.fs = p.stage; st.fst = p.stars; save(); fineStage(p.ev);
+    var e = $('fst'); e.className = 'pop'; setTimeout(function () { e.className = ''; }, 400);
+  }
+  function fineUI(a, dt, t) {
+    if ($('fi5').hidden) return;
+    // A dead microphone: no signal at all for 2 s, or the track ended. Close it so the next tap reopens it.
+    if (!(a.level > -160) || (trk && trk.readyState === 'ended')) {
+      FN.dead += dt;
+      if (FN.dead > 2000) { dropMic(); $('fMic').hidden = false; fMk.hidden = true; return showErr('The microphone sent no sound at all. Tap Turn the mic on and I\'ll reopen it.'); }
+    } else FN.dead = 0;
+    // Nothing counts while the app itself is playing a sound.
+    var busy = st.playing || active > 0 || live.length > 0, f = { g: a.gated && !busy, hl: a.hl, sp: a.sp, c: a.c, l: a.level };
+    // Room noise: a low percentile of the recent quiet (not S) moments. If nothing has been quiet for 10 s
+    // (steady hissy noise counts as S), use all the levels of the last 10 s instead.
+    if (!busy) {
+      FN.a.push(a.level); if (FN.a.length > 600) FN.a.shift();
+      if (!a.gated) { FN.q.push(a.level); if (FN.q.length > 300) FN.q.shift(); FN.tq = t; }
+    }
+    var sc = SM.fineScale(st.fg, st.fu), v = SM.fineWin(FN.win, f, t), lv = v ? SM.fineLevel(v.L, sc) : null, tg = SM.FINE.stages[st.fs];
+    var h = FN.h = SM.fineHold(FN.h, lv, dt, tg);
+    if (h.start) { FN.pts = []; FN.t0 = t; $('fbest').textContent = ''; }
+    if (h.on) FN.pts.push([(t - FN.t0) / 1000, v ? SM.finePos(v.L, sc) : null]);
+    if (h.end) $('fbest').textContent = 'Longest this try: ' + (h.best / 1000).toFixed(1) + ' s';
+    if (h.star) fineStar();
+    fineHoldUI(h.on ? h.t : 0);
+    fMk.hidden = !v; if (v) fMk.style.left = (lv ? SM.finePos(v.L, sc) * 100 : 0) + '%';
+    var w = $('fv');
+    w.textContent = !v ? 'Say ssss' : !lv ? 'Try again' : lv === 5 ? '★ Goal S!' : 'Level ' + lv;
+    w.className = !v ? 'v-none' : !lv ? 'v-low' : 'v-clean';
+    $('fn').textContent = st.nums ? (v ? 'reading ' + v.L.toFixed(2) + ' · ' : '') + 'goal ' + st.fg.toFixed(2) : '';
+    if (v) { var fl = t - FN.tq > 10000 && FN.a.length >= 600 ? SM.floorOf(FN.a) : FN.q.length >= 30 ? SM.floorOf(FN.q) : FN.fl; $('fhint').hidden = fl == null || v.l - fl >= SM.FINE.margin; }
+    if (h.on || h.end) fdraw();
+  }
+  function fsize() { var dpr = window.devicePixelRatio || 1; fcv.width = Math.round(fcv.clientWidth * dpr); fcv.height = Math.round(fcv.clientHeight * dpr); colors(); fdraw(); }
+  window.addEventListener('resize', function () { if (st.scr === 'fine' && !$('fi5').hidden) fsize(); });
+  // Position (0 = usual S, 1 = goal S) over the seconds of this try; the star level shaded.
+  function fdraw() {
+    var W = fcv.width, H = fcv.height, dpr = window.devicePixelRatio || 1, lab = 16 * dpr, top = 6 * dpr, h = H - lab - top, P = FN.pts, T = 8, k, i;
+    if (!W) return;
+    if (P.length) T = Math.max(8, Math.ceil(P[P.length - 1][0]));
+    fg2.clearRect(0, 0, W, H);
+    fg2.globalAlpha = 0.3; fg2.fillStyle = col.ok; fg2.fillRect(0, top, W, 0.2 * h); fg2.globalAlpha = 1;
+    fg2.font = '700 ' + (12 * dpr) + 'px -apple-system,system-ui,sans-serif'; fg2.textBaseline = 'top'; fg2.textAlign = 'right'; fg2.fillStyle = col.fg;
+    fg2.fillText('★ level', W - 6 * dpr, top + 3 * dpr);
+    fg2.font = (11 * dpr) + 'px -apple-system,system-ui,sans-serif';
+    for (k = 0; k <= T; k += 2) {
+      var x = k / T * W; fg2.fillStyle = col.line; fg2.fillRect(x, top, dpr, h);
+      fg2.fillStyle = col.mute; fg2.textAlign = k ? (k === T ? 'right' : 'center') : 'left'; fg2.fillText(k + (k === T ? ' s' : ''), k === T ? x - 2 * dpr : x + (k ? 0 : 2 * dpr), top + h + 3 * dpr);
+    }
+    fg2.beginPath(); var pen = false;
+    for (i = 0; i < P.length; i++) {
+      if (P[i][1] == null) { pen = false; continue; }
+      var px = P[i][0] / T * W, py = top + (1 - P[i][1]) * h;
+      if (pen) fg2.lineTo(px, py); else fg2.moveTo(px, py); pen = true;
+    }
+    fg2.strokeStyle = col.fg; fg2.lineWidth = 2.5 * dpr; fg2.lineJoin = 'round'; fg2.stroke();
+  }
+
   // ---- Hear examples: real recordings, measured live by the same code as the mic ----
   var KINDS = [['th', 'th sound', 'low'], ['between', 'In between', 'almost'], ['clean', 'Clear S', 'clean']];
   var ZN = { clean: 'clear S', almost: 'almost', low: 'th-ish' };
@@ -855,13 +1163,15 @@ var SM = (function () {
     $('loud').value = st.loud; $('loudv').textContent = st.loud + ' dB';
     $('hiss').value = st.hiss; $('hissv').textContent = Math.round(st.hiss * 100) + '%';
     $('rg').textContent = f1(st.good); $('rb').textContent = f1(st.bad); $('nums').checked = st.nums; $('voice').checked = st.voice;
+    $('fineOn').checked = st.fine; $('reset').textContent = st.fine ? 'Reset setup and goal' : 'Reset setup';
   }
   $('edge').oninput = function () { st.edge = +this.value; allZones(); grownSync(); };
   $('loud').oninput = function () { st.loud = +this.value; save(); grownSync(); };
   $('hiss').oninput = function () { st.hiss = +this.value; grownSync(); };
   $('nums').onchange = function () { st.nums = this.checked; save(); };
   $('voice').onchange = function () { st.voice = this.checked; save(); if (!st.voice) hush(); };
-  $('reset').onclick = function () { st.good = st.bad = null; st.loud = -75; st.edge = 6.2; st.yw = 2.4; save(); allZones(); grownSync(); };
+  $('reset').onclick = function () { st.good = st.bad = null; st.loud = -75; st.edge = 6.2; st.yw = 2.4; st.fg = st.fu = null; st.fs = st.fst = 0; save(); allZones(); grownSync(); };
+  $('fineOn').onchange = function () { st.fine = this.checked; save(); grownSync(); };
   $('gmic').onclick = function () { ensureMic().catch(function () {}); };
   function readouts(a) {
     $('rs2').textContent = a.s.toFixed(1); $('rh').textContent = Math.round(a.fr * 100) + '%';
