@@ -109,8 +109,11 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 .doc{font-size:1rem}.doc li{margin:4px 0}.doc h4{margin:14px 0 4px}
 /* fine-tuning */
 :root{--f1:#e2f4ec;--f2:#c3eadb;--f3:#94d8b8;--f4:#4cb38c;--f5:#0f8a6c;--ft:#1d232b;--f5t:#fff}
-@media (prefers-color-scheme:dark){:root{--f1:#1d3a30;--f2:#22503f;--f3:#28664f;--f4:#2c7a5e;--f5:#3cc9a0;--ft:#eef1f4;--f5t:#06231b}}
+@media (prefers-color-scheme:dark){:root{--f1:#17352b;--f2:#1f5040;--f3:#266c55;--f4:#2d8a6c;--f5:#3cc9a0;--ft:#eef1f4;--f5t:#06231b}}
 #fdots{text-align:center}
+.shd{position:absolute;top:0;bottom:0;right:0;display:flex}.shd i{flex:1;font-style:normal;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;color:var(--f5t)}
+.gauge.big .shd i{align-items:flex-end;padding-bottom:4px}
+.shd i:nth-child(1){background:var(--f1)}.shd i:nth-child(2){background:var(--f2)}.shd i:nth-child(3){background:var(--f3)}.shd i:nth-child(4){background:var(--f4)}.shd i:nth-child(5){background:var(--f5);border-radius:0 12px 12px 0}
 #fdots span{display:inline-block;width:44px;height:44px;line-height:40px;border-radius:50%;border:2px solid var(--line);margin:0 3px;font-size:1.4rem;font-weight:700;color:var(--mute)}
 #fdots span.on{border-color:var(--ok);color:var(--ok)}#fdots span.done{background:var(--ok);border-color:var(--ok);color:var(--onok)}
 .fbar{position:relative;display:flex;height:64px;margin:24px 0 4px}
@@ -182,6 +185,7 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <p class="big" id="resT"></p>
 <div id="resG"></div>
 <div id="resRows"></div>
+<p class="note" id="resN" hidden>Words differ from each other, so compare tries of the same word.</p>
 <p id="agree"></p>
 <button class="main" id="again">Go again</button>
 </div>
@@ -259,7 +263,7 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <label class="sw"><input type="checkbox" id="voice"> Spoken instructions</label>
 <label class="sw"><input type="checkbox" id="nums"> Show numbers (kHz, S length) on the practice screens</label>
 <label class="sw"><input type="checkbox" id="fineOn"> Fine-tuning mode</label>
-<p class="note">For students who already make a clear S and are fine-tuning it. Adds a screen with a closer look at the clear zone.</p>
+<p class="note">For students who already make a clear S and are fine-tuning it. Enlarges the clear zone, in five shades of green, and adds a screen for holding a long S.</p>
 <label class="sl" for="edge">Clear zone starts at sharpness <output id="edgev"></output></label>
 <input type="range" id="edge" min="3" max="9" step="0.1" value="6.2">
 <label class="sl" for="loud">Loudness threshold <output id="loudv"></output></label>
@@ -319,7 +323,8 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <li>Fine-tuning mode (off unless you switch it on above) adds "Fine-tune your S", for a student who already makes a clear S. It looks closer at the clear zone: the bar runs up to the student's goal S (right) in five equal levels, 1 to 4 and then the star level, the top fifth. It uses the raw sharpness reading, not the 0–10 score, because the score flattens out near 10. The bar starts at the student's usual S, but is always at least 2 units of raw sharpness wide, so small wobbles don't jump levels. If the five tries were very alike, the usual S therefore sits further right, and the left end says "less pure" instead.</li>
 <li>The goal comes from the student's own voice and the helper's ear: say ssss five times, then the helper (or a speech therapist) picks the purest one by ear, before seeing any scores. There is no single perfect S. The meter only checks the pick: it sets no goal if it puts another try clearly above it, if the room is too noisy (noise lowers the reading), or if the pick is below the clear zone. The usual S is the middle of the five tries.</li>
 <li>Holding: time counts only in the star level. Leaving it for up to 0.7 s pauses the time; longer sets it back to 0. Silence for more than 0.4 s ends the try. Three stars at 2 seconds move up to 4, then 6. A new, purer goal starts again at 2 seconds.</li>
-<li>It compares long "ssss" sounds only. Words vary too much from one to the next to compare this finely.</li>
+<li>"Pick your best S" and "Watch your S" show the clear zone enlarged, in five shades of green: the palest is where the clear zone starts, and the darkest, with the star, is the same star level as in "Fine-tune your S" (or a standard level until a goal is set). The shades between cover the whole clear zone, so they don't match levels 1 to 4. How stars are earned in "Watch your S" doesn't change: any green counts.</li>
+<li>The goal is a long "ssss". Words vary from one to the next, so compare only tries of the same word.</li>
 <li>It was tested only with recordings of adults and with blends of the same person's S and th, not on children, so it is unproven there. A purer reading is not always a better S: the student's ear and the speech therapist come first.</li>
 </ul>
 <h4>Limits</h4>
@@ -415,6 +420,22 @@ var SM = (function () {
   function finePos(L, sc) { return Math.min(1, Math.max(0, (L - sc.left) / sc.span)); }
   // 0 = below the left end ("Try again"), 1-4, 5 = the star level (the top fifth)
   function fineLevel(L, sc) { return L < sc.left ? 0 : Math.min(5, Math.floor(finePos(L, sc) * 5 + 1e-9) + 1); }
+  // The two games in fine-tuning mode: the whole clear zone enlarged, in five shades. Knots on the raw scale:
+  // the start of the clear zone, four equal steps, then the same star level as Long S, which ends at the goal.
+  // Without a goal (or with one below the clear zone) a standard top is used: about the top tenth of the adult S sounds tested.
+  function rawOf(s) { var x = Math.min(0.999999, Math.max(-0.999999, (s - 5) / 5)); return 2 * Math.log((1 + x) / (1 - x)); }
+  function shadeKnots(edge, goal, usual) {
+    var e = rawOf(edge), own = goal != null && goal > e, top = own ? goal : Math.max(6.3, e + FINE.span), k4 = top - 0.2 * (top - e), k = [e], i;
+    if (own) k4 = Math.max(goal - 0.2 * fineScale(goal, usual).span, e + (goal - e < FINE.span ? 0.8 : 0.4) * (goal - e));
+    for (i = 1; i < 5; i++) k.push(e + (k4 - e) * i / 4);
+    k.push(top); return k;
+  }
+  // 0-1 across the enlarged clear zone, each shade a fifth wide; shadeOf: 1-5
+  function shadePos(L, k) {
+    for (var i = 0; i < 5; i++) if (L < k[i + 1]) return Math.max(0, (i + (L - k[i]) / (k[i + 1] - k[i])) / 5);
+    return 1;
+  }
+  function shadeOf(L, k) { return Math.min(5, Math.floor(shadePos(L, k) * 5 + 1e-9) + 1); }
   // Live value: the gated frames of the last 300 ms averaged, then sharp(). null until 150 ms of sound, and when it stops.
   // w: an array kept between frames; f: {g, hl, sp, c, l}; t: ms
   function fineWin(w, f, t) {
@@ -472,7 +493,7 @@ var SM = (function () {
     return res;
   }
   return { floorOf: floorOf, setupGate: setupGate, loudFrom: loudFrom, analyze: analyze, sharp: sharp, zoneEdge: zoneEdge, yellowW: yellowW, band: band, scoreTake: scoreTake, holdStep: holdStep, best: best,
-    FINE: FINE, median: median, fineScale: fineScale, finePos: finePos, fineLevel: fineLevel, fineWin: fineWin, fineHold: fineHold, fineStar: fineStar, fineCheck: fineCheck };
+    FINE: FINE, median: median, fineScale: fineScale, finePos: finePos, rawOf: rawOf, shadeKnots: shadeKnots, shadePos: shadePos, shadeOf: shadeOf, fineLevel: fineLevel, fineWin: fineWin, fineHold: fineHold, fineStar: fineStar, fineCheck: fineCheck };
 })();
 </script>
 <script>
@@ -507,19 +528,30 @@ var SM = (function () {
   // ---- shared gauge ----
   function gauge(el, big) {
     el.className = 'gauge' + (big ? ' big' : '');
-    el.innerHTML = '<div class="pins"></div><b class="end">th</b><div class="gbar"><div class="z zl"><span>th-ish</span></div><div class="z zm"><span>almost</span></div><div class="z zo"><span>clear S</span></div><div class="gmk" hidden></div></div><b class="end">S</b>';
+    el.innerHTML = '<div class="pins"></div><b class="end">th</b><div class="gbar"><div class="z zl"><span>th-ish</span></div><div class="z zm"><span>almost</span></div><div class="z zo"><span>clear S</span></div><div class="shd" hidden><i></i><i></i><i></i><i></i><i>★</i></div><div class="gmk" hidden></div></div><b class="end">S</b>';
     gauges.push(el); zones(el); return el;
   }
   function zones(el) {
     var e = el.std ? 6.2 : st.edge, y = el.std ? 2.4 : st.yw, a = pos(e - y), b = pos(e), z = el.querySelectorAll('.z');
+    var f = shaded(el); el.querySelector('.shd').hidden = !f; z[2].hidden = f;
+    if (f) { a = TH; b = TH + AL; el.querySelector('.shd').style.left = b + '%'; }
     z[0].style.width = a + '%'; z[1].style.left = a + '%'; z[1].style.width = (b - a) + '%'; z[2].style.left = b + '%';
-    z[0].firstChild.hidden = a < 14; z[1].firstChild.hidden = b - a < 14; z[2].firstChild.hidden = 100 - b < 14;
+    z[0].firstChild.hidden = f || a < 14; z[1].firstChild.hidden = f || b - a < 14; z[2].firstChild.hidden = 100 - b < 14;
+  }
+  // Fine-tuning mode: in the two games the clear zone fills most of the gauge, in shades (widths in % of the bar).
+  var TH = 10, AL = 12;
+  function shaded(el) { return st.fine && !!el.shades; }
+  function knots() { return SM.shadeKnots(st.edge, st.fg, st.fu); }
+  function gpos(el, s) {
+    if (!shaded(el)) return pos(s);
+    var y = st.edge - st.yw;
+    return s >= st.edge ? TH + AL + SM.shadePos(SM.rawOf(s), knots()) * (100 - TH - AL) : s >= y ? TH + (s - y) / st.yw * AL : Math.max(0, s / y * TH);
   }
   function allZones() { gauges.forEach(zones); }
   // pins: [{c, t (circle text), tag, cls}], gap = min % between pins in one lane
   function pins(el, list, gap) {
     var box = el.querySelector('.pins'), lanes = [], LH = list.some(function (p) { return p.tag; }) ? 66 : 46, h = '';
-    list.map(function (p) { p.x = pos(p.c); return p; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (p) {
+    list.map(function (p) { p.x = gpos(el, p.c); return p; }).sort(function (a, b) { return a.x - b.x; }).forEach(function (p) {
       var w = p.tag ? gap / 2 : 7, l = 0; while (lanes[l] && p.x - lanes[l].x < lanes[l].w + w) l++; lanes[l] = { x: p.x, w: w };
       var s = 8 + l * LH, al = p.x < 15 ? 'l' : p.x > 85 ? 'r' : '';
       h += '<div class="pin ' + (p.cls || '') + '" style="left:' + p.x + '%"><i style="height:' + s + 'px"></i><u style="bottom:' + s + 'px">' + p.t + '</u>' + (p.tag ? '<em class="' + al + '" style="bottom:' + (s + 40) + 'px">' + p.tag + '</em>' : '') + '</div>';
@@ -528,6 +560,7 @@ var SM = (function () {
   }
   var wG = gauge($('wG'), true), wMk = wG.querySelector('.gmk');
   gauge($('suG')); gauge($('resG'));
+  wG.shades = $('resG').shades = true; allZones();
 
   // ---- screens ----
   function show(n) {
@@ -760,10 +793,10 @@ var SM = (function () {
   }
 
   function rec(a, dt) { return { c: a.c, g: a.gated, dt: dt, l: a.level, f: a.fr, hl: a.hl, sp: a.sp, e: a.e }; }
-  // Steady live value: sharpness from the gated frames of the last ~150 ms; cleared when the sound stops.
+  // Steady live value: sharpness from the gated frames of the last ~150 ms (300 ms in fine-tuning mode, which shows smaller steps); cleared when the sound stops.
   function steady(win, a, t) {
     if (!a.gated) { win.length = 0; return null; }
-    win.push({ t: t, a: a }); while (t - win[0].t > 150) win.shift();
+    win.push({ t: t, a: a }); while (t - win[0].t > (st.fine ? SM.FINE.win : 150)) win.shift();
     var hl = 0, sp = 0, c = 0; win.forEach(function (x) { hl += x.a.hl; sp += x.a.sp; c += x.a.c; });
     return SM.sharp(hl / win.length, sp / win.length, c / win.length).s;
   }
@@ -784,8 +817,9 @@ var SM = (function () {
   var WV = { clean: 'Clear S!', almost: 'Almost', low: 'th-ish' }, wWin = [];
   function watchUI(a, dt, t) {
     var sv = steady(wWin, a, t), k = sv == null ? 'none' : SM.band(sv, st.edge, st.yw);
-    wMk.hidden = sv == null; if (sv != null) wMk.style.left = pos(sv) + '%';
-    var v = $('wv'); v.textContent = WV[k] || 'Say ssss'; v.className = 'v-' + k;
+    wMk.hidden = sv == null; if (sv != null) wMk.style.left = gpos(wG, sv) + '%';
+    var top = st.fine && k === 'clean' && SM.shadeOf(SM.rawOf(sv), knots()) === 5;
+    var v = $('wv'); v.textContent = top ? (st.fg != null ? '★ Goal S!' : '★ Very clear!') : WV[k] || 'Say ssss'; v.className = 'v-' + k;
     $('wn').textContent = st.nums && sv != null ? 'sharpness ' + sv.toFixed(1) + ' / 10' : '';
     var hs = SM.holdStep(st.fill, k === 'clean' && !st.playing, dt); st.fill = hs.fill;
     if (hs.point) { st.stars++; var s = $('stars'); s.textContent = '★ ' + st.stars; s.className = 'pop'; setTimeout(function () { s.className = ''; }, 400); }
@@ -907,7 +941,7 @@ var SM = (function () {
       box.appendChild(row(i, st.nums && t.valid ? 'sharpness ' + t.score.toFixed(1) + ' / 10 · S for ' + t.ms + ' ms' : '', false, tags.join('<br>')));
       if (t.valid) list.push({ c: t.score, t: i + 1, cls: i === b ? 'ok' : '', tag: i === p && i === b ? 'you + meter' : i === p ? 'your pick' : i === b ? 'meter\'s pick' : '' });
     });
-    pins($('resG'), list, 34); $('resG').hidden = !list.length;
+    $('resN').hidden = !st.fine; pins($('resG'), list, 34); $('resG').hidden = !list.length;
     $('agree').textContent = 'Agreed ' + st.agree + ' of ' + st.rounds;
     pk(4);
   };
@@ -958,7 +992,7 @@ var SM = (function () {
   $('fiUse').onclick = function () { stopPlay(); fineResult(SM.fineCheck(st.takes, st.pick, { edge: st.edge, goal: st.fg })); };
   function fineSet(c) {
     var fl = st.takes.map(function (t) { return t.floor; }).filter(num);
-    st.fg = c.goal; st.fu = c.usual; st.fs = 0; st.fst = 0; FN.fl = SM.median(fl); save();
+    st.fg = c.goal; st.fu = c.usual; st.fs = 0; st.fst = 0; FN.fl = SM.median(fl); save(); allZones();
   }
   function fineResult(c) {
     var T, N = '', m = 'Record 5 new tries', a = '';
@@ -1171,7 +1205,7 @@ var SM = (function () {
   $('nums').onchange = function () { st.nums = this.checked; save(); };
   $('voice').onchange = function () { st.voice = this.checked; save(); if (!st.voice) hush(); };
   $('reset').onclick = function () { st.good = st.bad = null; st.loud = -75; st.edge = 6.2; st.yw = 2.4; st.fg = st.fu = null; st.fs = st.fst = 0; save(); allZones(); grownSync(); };
-  $('fineOn').onchange = function () { st.fine = this.checked; save(); grownSync(); };
+  $('fineOn').onchange = function () { st.fine = this.checked; save(); allZones(); grownSync(); };
   $('gmic').onclick = function () { ensureMic().catch(function () {}); };
   function readouts(a) {
     $('rs2').textContent = a.s.toFixed(1); $('rh').textContent = Math.round(a.fr * 100) + '%';

@@ -6,7 +6,7 @@ A web page that helps you hear and see the difference between a clear S and a "t
 
 It needs a microphone and a current browser. Recordings stay on your device and are never uploaded.
 
-**Fine-tuning mode** (off by default; switch it on in Settings and details) is for students who already make a clear S: pick the purest of five tries by ear as the goal, then practice holding a long S at that level.
+**Fine-tuning mode** (off by default; switch it on in Settings and details) is for students who already make a clear S: pick the purest of five tries by ear as the goal, then practice holding a long S at that level. It also shows the clear zone larger, in five shades of green, in both games.
 
 ## What it isn't
 
