@@ -197,9 +197,10 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <div id="wG"></div>
 <p id="wv" class="v-none">Say ssss</p>
 <p id="wn"></p>
-<p class="holdl">Hold a clear S to earn a star</p>
+<p class="holdl" id="holdl">Hold a clear S to earn a star</p>
 <div class="tbar"><div id="holdf"></div></div>
 <div id="stars">★ 0</div>
+<button class="sec" id="starRst" hidden>Reset stars</button>
 </section>
 
 <section id="fine" class="scr" hidden>
@@ -323,7 +324,7 @@ h3.k{margin:16px 0 0;font-size:1.15rem}
 <li>Fine-tuning mode (off unless you switch it on above) adds "Fine-tune your S", for a student who already makes a clear S. It looks closer at the clear zone: the bar runs up to the student's goal S (right) in five equal levels, 1 to 4 and then the star level, the top fifth. It uses the raw sharpness reading, not the 0–10 score, because the score flattens out near 10. The bar starts at the student's usual S, but is always at least 2 units of raw sharpness wide, so small wobbles don't jump levels. If the five tries were very alike, the usual S therefore sits further right, and the left end says "less pure" instead.</li>
 <li>The goal comes from the student's own voice and the helper's ear: say ssss five times, then the helper (or a speech therapist) picks the purest one by ear, before seeing any scores. There is no single perfect S. The meter only checks the pick: it sets no goal if it puts another try clearly above it, if the room is too noisy (noise lowers the reading), or if the pick is below the clear zone. The usual S is the middle of the five tries.</li>
 <li>Holding: time counts only in the star level. Leaving it for up to 0.7 s pauses the time; longer sets it back to 0. Silence for more than 0.4 s ends the try. Three stars at 2 seconds move up to 4, then 6. A new, purer goal starts again at 2 seconds.</li>
-<li>"Pick your best S" and "Watch your S" show the clear zone enlarged, in five shades of green: the palest is where the clear zone starts, and the darkest, with the star, is the same star level as in "Fine-tune your S" (or a standard level until a goal is set). The shades between cover the whole clear zone, so they don't match levels 1 to 4. How stars are earned in "Watch your S" doesn't change: any green counts.</li>
+<li>"Pick your best S" and "Watch your S" show the clear zone enlarged, in five shades of green: the palest is where the clear zone starts, and the darkest, with the star, is the same star level as in "Fine-tune your S" (or a standard level until a goal is set). The shades between cover the whole clear zone, so they don't match levels 1 to 4. In "Watch your S", only time in the star level counts towards a star, 1.5 seconds each, and "Reset stars" sets the count back to 0.</li>
 <li>The goal is a long "ssss". Words vary from one to the next, so compare only tries of the same word.</li>
 <li>It was tested only with recordings of adults and with blends of the same person's S and th, not on children, so it is unproven there. A purer reading is not always a better S: the student's ear and the speech therapist come first.</li>
 </ul>
@@ -571,7 +572,7 @@ var SM = (function () {
     if (n === 'home') home();
     if (n === 'setup') { su = { step: 1 }; suIntro(1); }
     if (n === 'pick') pk(1);
-    if (n === 'watch') { st.fill = 0; $('holdf').style.width = '0'; wMk.hidden = true; }
+    if (n === 'watch') { $('holdl').textContent = st.fine ? 'Keep it in the ★ zone to earn a star' : 'Hold a clear S to earn a star'; $('starRst').hidden = !st.fine; st.fill = 0; $('holdf').style.width = '0'; wMk.hidden = true; }
     if (n === 'grown') { size(); grownSync(); }
     if (n === 'ex') exEnter();
     if (n === 'fine') fineEnter();
@@ -821,10 +822,12 @@ var SM = (function () {
     var top = st.fine && k === 'clean' && SM.shadeOf(SM.rawOf(sv), knots()) === 5;
     var v = $('wv'); v.textContent = top ? (st.fg != null ? '★ Goal S!' : '★ Very clear!') : WV[k] || 'Say ssss'; v.className = 'v-' + k;
     $('wn').textContent = st.nums && sv != null ? 'sharpness ' + sv.toFixed(1) + ' / 10' : '';
-    var hs = SM.holdStep(st.fill, k === 'clean' && !st.playing, dt); st.fill = hs.fill;
+    var hs = SM.holdStep(st.fill, (st.fine ? top : k === 'clean') && !st.playing, dt); st.fill = hs.fill;
     if (hs.point) { st.stars++; var s = $('stars'); s.textContent = '★ ' + st.stars; s.className = 'pop'; setTimeout(function () { s.className = ''; }, 400); }
     $('holdf').style.width = (st.fill * 100) + '%';
   }
+
+  $('starRst').onclick = function () { st.stars = 0; st.fill = 0; $('stars').textContent = '★ 0'; $('holdf').style.width = '0'; };
 
   // ---- Set up ----
   var su = { step: 1 }, SUT = ['', 'Make a long, clear S sound.', 'Now put your tongue between your teeth and make the same sound.'];
